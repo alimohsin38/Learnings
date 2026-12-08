@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="ShopSphere icon">
+  <defs>
+    <linearGradient id="bg" x1="0%" x2="100%" y1="0%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="42" fill="url(#bg)"/>
+  <path d="M42 68c0-15 12-27 27-27h54c15 0 27 12 27 27v8H42v-8Zm-10 18h124l-8 67c-1 14-12 25-26 25H66c-14 0-25-11-26-25l-8-67Z" fill="#f8fafc"/>
+  <path d="M74 44c0-14 11-25 25-25s25 11 25 25v11H74V44Z" fill="#fbbf24" opacity="0.95"/>
+  <circle cx="97" cy="101" r="10" fill="#0f172a"/>
+  <path d="M62 116h68" stroke="#0f172a" stroke-width="8" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,23 @@
+{
+  "name": "dukaan360",
+  "private": true,
+  "version": "1.0.0",
+  "packageManager": "pnpm@9.15.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "pnpm -r --parallel --if-present dev",
+    "postinstall": "pnpm -r --if-present build",
+    "build": "pnpm -r --if-present build",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "dev:web": "pnpm --dir apps/web dev",
+    "dev:api": "pnpm --dir apps/api dev",
+    "db:generate": "pnpm --dir apps/api prisma generate",
+    "db:push": "pnpm --dir apps/api prisma db push",
+    "db:migrate": "pnpm --dir apps/api prisma migrate dev",
+    "db:studio": "pnpm --dir apps/api prisma studio"
+  }
+}

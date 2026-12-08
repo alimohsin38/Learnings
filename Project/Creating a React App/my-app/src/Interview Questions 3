@@ -1,0 +1,668 @@
+OAuth2.0:
+Interview ke liye yaad rakhiye: Is example mein state CSRF-related callback protection deta hai, PKCE code_verifier authorization code exchange ko protect karta hai, aur access token protected Google API access karne ke liye use hota hai. OAuth 2.0 authorization framework hai; user login ki identity layer ke liye OIDC OpenID Connect (OIDC) use hota hai. there also some security keywords like: state, code_verifier, access token, refresh token, PKCE, CSRF, OIDC, OAuth 2.0, OpenID Connect, authorization code exchange, protected API access with client secret, and user identity verification.
+PKCE ko “Pixy” pronounce karte hain. Iska full form hai Proof Key for Code Exchange.
+
+PKCE stands for Proof Key for Code Exchange. It is a security extension to the OAuth 2.0 Authorization Code Flow.
+
+The client generates a cryptographically random code verifier and derives a code challenge from it using SHA-256. The code challenge is sent with the authorization request. 
+
+
+
+
+
+
+
+Sabse pehle ek important distinction:
+- Normal authentication: Aapka application khud user ka login verify karta hai.
+- OAuth 2.0: Ek application ko doosre system ki resources access karne ki permission deta hai.
+- OpenID Connect (OIDC): OAuth 2.0 ke upar ek identity layer hai jo batati hai ki user kaun hai aur uski identity verify karti hai.
+Ek common misconception clear kar lete hain: OAuth 2.0 by itself authentication protocol nahi hai. Login ke liye usually OAuth 2.0 + OpenID Connect use hota hai.
+1. OAuth 2.0 mein authentication kaun provide karta hai?
+Authentication ek Authorization Server / Identity Provider (IdP) provide karta hai.
+
+Examples:
+- Google
+- Microsoft Entra ID
+- Auth0
+- Okta
+- Keycloak
+- Amazon Cognito
+Agar Dukaan360 mein Google login implement karte hain, toh Google user ki identity verify karega. Dukaan360 ko Google se verified identity information milegi.
+
+Agar aap apna login system banate hain, toh Dukaan360 ka Express.js backend khud authentication provider ki responsibility handle karega.
+
+
+
+2. Normal authentication vs OAuth 2.0 vs OpenID Connect:
+Feature	Normal                          authentication	                OAuth 2.0	                    OpenID Connect
+Main purpose	                        User login	                    API/resource access	            User identity/login
+Credentials verify kaun karta hai?	    Your backend	                Authorization server	        OpenID Provider
+Access token	                        Optional/custom	                Yes	                            OAuth access token bhi
+ID token	                            Usually no	                    Not defined by OAuth	        Yes
+User identity	                        Your database	                Not guaranteed	                Verified through ID token
+Example	                                Email/password login	        Google Drive API permission	    Sign in with Google
+
+OAuth 2.0 authorization framework hai; OIDC uske upar authentication standard add karta hai.
+
+
+
+3. OAuth 2.0 + OpenID Connect ka actual authentication flow:
+Maan lijiye Dukaan360 mein user Continue with Google click karta hai.
+Authentication flow
+1. User
+Continue with Google click karta hai
+
+2. Dukaan360 (Next.js)
+Google authorization URL par redirect karta hai
+
+3. Google Identity Provider
+User ka password, MFA aur consent verify karta hai
+
+4. Google → Dukaan360 callback
+Authorization code return karta hai
+
+5. Dukaan360 Express backend
+Code exchange karke ID token verify karta hai
+
+6. Dukaan360 PostgreSQL
+Local user find/create karta hai aur account status check karta hai
+
+7. Dukaan360 session
+Secure session cookie issue hoti hai; user dashboard par redirect hota hai
+
+
+
+
+Is flow mein kya-kya hota hai?
+Step 1 — Authorization request
+
+Dukaan360 Google ko batata hai:
+- Client ID
+- Redirect URI
+- Scope: openid profile email
+- State
+- Nonce
+- PKCE code challenge
+Step 2 — Google authentication
+
+Google apni taraf user ka login verify karta hai. Password Dukaan360 ko kabhi nahi milta.
+
+Step 3 — Authorization code
+
+Google user ko Dukaan360 ke callback URL par redirect karta hai aur temporary authorization code deta hai.
+
+Step 4 — Token exchange
+
+Dukaan360 ka backend authorization code ko Google ke token endpoint par exchange karta hai.
+
+Step 5 — ID token verification
+
+Dukaan360 verify karta hai:
+- Signature valid hai?
+- Issuer correct hai?
+- Audience hamara Client ID hai?
+- Token expired toh nahi?
+- Nonce match karta hai?
+Step 6 — Local user mapping
+
+Dukaan360 PostgreSQL mein user ko Google ke stable identity (issuer + sub) se identify karta hai.
+
+Step 7 — Own application session
+
+Dukaan360 apni secure session cookie issue karta hai. Iske baad user Dukaan360 use karta hai.
+
+OAuth authorization code flow aur OIDC ID token ka distinction official specifications mein defined hai. 
+RFC Editor+1
+
+
+
+4. OpenID Connect exactly kya hai?
+OpenID Connect (OIDC) OAuth 2.0 ke upar ek identity layer hai.
+
+Iska most important output hai ID Token.
+
+ID Token usually JWT hota hai, jisme user ki identity ke claims hote hain.
+
+Example:
+{
+  "iss": "https://accounts.google.com",
+  "sub": "109876543210987654321",
+  "aud": "your-google-client-id",
+  "email": "user@example.com",
+  "email_verified": true,
+  "iat": 1794910000,
+  "exp": 1794913600,
+  "nonce": "random-nonce-value"
+}
+
+
+Is example mein:
+Claim	            Meaning
+iss	                Token kis provider ne issue kiya
+sub	                User ki unique provider identity
+aud	                Token kis application ke liye hai
+email	            User ka email
+email_verified	    Provider ne email verify kiya hai
+iat	                Token kab issue hua
+exp	                Token kab expire hoga
+nonce	            Login request ko token se bind karne wala value
+State               CSRF protection
+
+Important: User ko identify karne ke liye email ki jagah iss + sub use kijiye. Email change ho sakta hai; provider ka subject identifier identity mapping ke liye better hai.
+
+Aur ek difference yaad rakhiye:
+- ID Token = user kaun hai?
+- Access Token = kis resource ko access karne ki permission hai?
+- Refresh Token = naya access token kaise obtain karna hai?
+5. Dukaan360 mein authentication code kaise implement hoga?
+Aapka selected architecture:
+- Frontend: Next.js + TypeScript
+- Backend: Express.js + TypeScript
+- Database: PostgreSQL + Prisma
+- Authentication: OIDC provider + Dukaan360's own application session
+- Authorization: Dukaan360 RBAC
+Main recommend karunga ki aap authentication khud se cryptographic protocol implement karke na banayein. openid-client jaise maintained OIDC library ya Auth0/Keycloak/Cognito jaise identity provider use karein.
+A. Database design
+Dukaan360 mein users aur external identity providers ko separate rakhein.
+
+
+Example Prisma models (simplified):
+
+model User {
+  id          String   @id @default(uuid())
+  name        String
+  email       String   @unique
+  status      String   @default("PENDING")
+  role        String
+  createdAt   DateTime @default(now())
+
+  identities  AuthIdentity[]
+}
+
+model AuthIdentity {
+  id             String @id @default(uuid())
+  userId         String
+  provider       String
+  providerIssuer String
+  providerSub    String
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([providerIssuer, providerSub])
+}
+
+
+
+Yahan AuthIdentity Google, Microsoft ya kisi aur identity provider ke account ko Dukaan360 user se link karega.
+
+Production schema mein roles/status ko enums, email verification, account lifecycle aur audit requirements ke according model karna hoga.
+B. Express.js authentication flow
+Ye simplified implementation outline hai, complete production code nahi:
+
+
+// routes/auth.routes.ts
+
+router.get("/google", startGoogleLogin);
+
+router.get("/google/callback", handleGoogleCallback);
+
+router.post("/logout", logout);
+
+
+
+Google login start karte waqt:
+async function startGoogleLogin(req, res) {
+  // Generate cryptographically random values:
+  // state, nonce and PKCE verifier.
+
+  // Store transaction data securely.
+
+  // Redirect browser to Google's authorization endpoint
+  // with:
+  // response_type=code
+  // scope=openid profile email
+  // state
+  // nonce
+  // code_challenge
+  // code_challenge_method=S256
+}
+
+
+Callback:
+async function handleGoogleCallback(req, res) {
+  // 1. Verify state against the stored login transaction.
+
+  // 2. Exchange authorization code using the OIDC client
+  //    and original PKCE code verifier.
+
+  // 3. Validate ID token:
+  //    signature, issuer, audience, expiry and nonce.
+
+  // 4. Read verified identity claims:
+  //    issuer, subject, email, email_verified.
+
+  // 5. Find or create/link the local Dukaan360 user.
+  //    Never link accounts using an unverified email.
+
+  // 6. Check account status and registration approval.
+
+  // 7. Create Dukaan360 session.
+
+  // 8. Set Secure, HttpOnly, SameSite cookie.
+
+  // 9. Redirect to the correct portal.
+}
+
+
+
+Aapko OIDC library ke built-in token validation ka use karna chahiye; manually JWT decode karna authentication verification nahi hai.
+C. Normal email/password authentication bhi kaise chalega?
+Dukaan360 mein normal login bhi available rakh sakte hain.
+
+
+async function login(email: string, password: string) {
+  // Find user in PostgreSQL
+  const user = await prisma.user.findUnique({
+    where: { email }
+  });
+
+  if (!user) {
+    throw new Error("Invalid credentials");
+  }
+
+  // Verify password hash using Argon2
+  const valid = await argon2.verify(
+    user.passwordHash,
+    password
+  );
+
+  if (!valid) {
+    throw new Error("Invalid credentials");
+  }
+
+  // Check account status
+  if (user.status !== "ACTIVE") {
+    throw new Error("Account is not active");
+  }
+
+  // Create secure application session
+  const session = await createSession(user.id);
+
+  return session;
+}
+
+
+
+Production implementation mein rate limiting, generic error messages, MFA where appropriate, session rotation, password reset and CSRF protection bhi add honge.
+6. Authentication aur Authorization alag hain
+Ye Dukaan360 ke liye bahut important hai.
+
+Authentication: Aap kaun hain?
+
+Authorization: Aapko kya karne ki permission hai?
+
+Example:
+User	                Authentication	        Authorization
+Super Admin	            Login successful	    All permitted platform operations
+Sub-Admin	            Login successful	    Assigned shops only
+Shopkeeper	            Login successful	    Own shop only
+Pending Shopkeeper	    Login successful	    Approval tak restricted
+
+
+Google login successful hone ka matlab ye nahi ki user automatically Super Admin ban jayega.
+
+Roles aur permissions hamesha Dukaan360 ke trusted backend/database se aayengi, Google ke email ya profile se nahi.
+
+7. Dukaan360 ke liye final authentication recommendation
+
+Dukaan360 Identity Architecture
+Authentication providers
+Email + Password | Google OIDC | Microsoft OIDC
+
+Express.js Authentication Service
+OIDC verification | Password verification | Session management
+
+PostgreSQL + Prisma
+Users | AuthIdentity | Sessions | Roles | Permissions
+
+RBAC + Tenant Authorization
+Super Admin | Sub-Admin | Shopkeeper
+
+Dukaan360 Portals
+Super Admin Dashboard | Sub-Admin Dashboard | Shopkeeper Dashboard
+
+
+
+
+Ek important security note: Google OIDC se login karne wale users ka account approval, shop ownership, Sub-Admin assignment aur Super Admin privileges Dukaan360 ke database mein independently controlled rahenge.
+
+
+
+OAuth 2.0 authentication protocol kyun nahi hai?
+ID Token aur Access Token mein difference kya hai?
+Authorization Code Flow with PKCE kya hai?
+state aur nonce ka purpose kya hai?
+JWT signature verification (Through OIDC) aur JWT decoding (Normal Bycrypt decoding at backend) mein difference kya hai?
+
+
+
+
+3. Authorization Code Flow with PKCE kya hai?
+Sabse pehle PKCE ka full form:
+
+Proof Key for Code Exchange (pronounced: pixy).
+
+Ye OAuth 2.0 Authorization Code Flow ko secure banane ka mechanism hai. Especially public clients jaise mobile apps aur SPAs ke liye important hai. Confidential backend clients bhi iska use kar sakte hain.
+Normal Authorization Code Flow mein kya hota hai?
+Maan lijiye aap Dukaan360 mein Google Login click karte hain.
+1. Dukaan360 Google ke paas user ko redirect karta hai.
+2. User Google par login karta hai.
+3. Google Dukaan360 ke callback URL par authorization code bhejta hai.
+4. Dukaan360 backend authorization code ko access token ke liye exchange karta hai.
+Problem: Agar kisi attacker ko authorization code mil jaaye, toh woh us code ko redeem karne ki koshish kar sakta hai.
+PKCE is problem ko kaise solve karta hai?
+PKCE ek secret random value generate karta hai jise code_verifier kehte hain.
+
+Uska SHA-256 hash banakar code_challenge generate kiya jata hai.
+
+
+PKCE flow
+Step 1: Dukaan360 generates code_verifier
+
+Random secret value
+code_verifier = random_secret_123
+
+SHA-256 + Base64URL
+
+Step 2: Generate code_challenge
+code_challenge = SHA256(code_verifier)
+
+
+Step 3: Send challenge to Google
+Authorization request mein challenge bheja jaata hai, verifier nahi.
+
+Step 4: Google returns authorization code
+User authentication ke baad callback par code milta hai.
+
+Step 5: Send code + original verifier
+Dukaan360 token endpoint par code aur verifier bhejta hai.
+
+Step 6: Google verifies PKCE
+Google verifier ka challenge dobara calculate karta hai aur match karta hai.
+
+Match = token exchange allowed
+
+
+Agar attacker ko authorization code mil bhi jaata hai, lekin original code_verifier nahi milta, toh woh token exchange nahi kar sakta.
+Code example – PKCE generation
+Node.js mein:
+import crypto from "node:crypto";
+
+const codeVerifier = crypto
+  .randomBytes(32)
+  .toString("base64url");
+
+const codeChallenge = crypto
+  .createHash("sha256")
+  .update(codeVerifier)
+  .digest("base64url");
+
+console.log({ codeVerifier, codeChallenge });
+
+
+
+
+Authorization request mein:
+code_challenge=GENERATED_CHALLENGE
+code_challenge_method=S256
+
+Token exchange mein:
+code=AUTHORIZATION_CODE
+code_verifier=ORIGINAL_VERIFIER
+
+
+Interview answer: PKCE prevents authorization code interception attacks by binding the authorization code to a client-generated secret verifier. The authorization server validates the verifier against the original challenge before issuing tokens.
+
+
+
+
+. state aur nonce ka purpose kya hai?
+Dono random values hain, lekin dono ka purpose different hai.
+A. State – CSRF protection
+state OAuth authorization request ko callback ke saath correlate karta hai.
+
+Maan lijiye aap Dukaan360 par login kar rahe hain.
+
+Dukaan360 ek random state generate karta hai:
+const state = crypto
+  .randomBytes(32)
+  .toString("hex");
+
+
+Authorization request mein bhejta hai:
+https://accounts.google.com/o/oauth2/v2/auth
+  ?client_id=YOUR_CLIENT_ID
+  &response_type=code
+  &state=RANDOM_STATE_123
+
+
+Google authentication ke baad callback:
+https://dukaan360.com/auth/google/callback
+  ?code=AUTH_CODE
+  &state=RANDOM_STATE_123
+
+
+Backend check karega:
+if (receivedState !== storedState) {
+  throw new Error("Invalid state");
+}
+
+
+Agar state match nahi hota, toh authentication flow reject kar dena chahiye.
+
+Isse attacker kisi doosre user ke authentication response ko victim ke browser mein inject karne ki koshish nahi kar pata.
+B. Nonce – ID Token replay protection
+nonce ka use mainly OpenID Connect mein hota hai.
+
+Ye authentication request ko returned ID Token ke saath bind karta hai.
+
+Example:
+
+Request:
+nonce=RANDOM_NONCE_456
+
+
+Google returned ID Token mein nonce include karta hai:
+{
+  "sub": "123456789",
+  "email": "user@example.com",
+  "nonce": "RANDOM_NONCE_456"
+}
+
+
+Backend verify karega:
+if (idTokenClaims.nonce !== storedNonce) {
+  throw new Error("Invalid nonce");
+}
+
+
+Isse purane ya kisi doosre login transaction ke ID Token ko replay karne ka risk kam hota hai.
+
+
+State vs Nonce:
+Feature	                State	                                            Nonce
+Protocol	            OAuth 2.0	                                        OpenID Connect
+Main purpose	        CSRF protection and request correlation	            ID Token binding and replay protection
+Sent in	                Authorization request	                            Authorization request
+Returned in	            Callback URL	                                    ID Token claim
+Verified by	            Callback handler	                                ID Token validation
+
+
+
+Easy trick to remember
+- state → Is callback ka relation meri original login request se hai?
+- nonce → Kya ID Token meri original authentication request ke liye hi issue hua tha?
+- PKCE → Kya authorization code redeem karne wala client original verifier rakhta hai?
+
+
+In teeno ko ek saath use karna secure OIDC Authorization Code Flow ka important part hai.
+
+
+
+
+
+
+
+
+
+5. JWT Signature Verification vs JWT Decoding
+Ye interview mein bahut common question hai.
+
+Sabse pehle JWT structure samajhiye.
+
+JWT ke 3 parts hote hain:
+HEADER
+
+PAYLOAD
+
+SIGNATURE
+
+
+JWT = Header.Payload.Signature
+
+Example:
+xxxxx.yyyyy.zzzzz
+
+
+
+
+A. JWT Decoding kya hai?
+Decoding ka matlab hai JWT ke header aur payload ko Base64URL decode karke read karna.
+
+Example JWT payload:
+{
+  "userId": "123",
+  "role": "SHOPKEEPER",
+  "email": "user@example.com"
+}
+
+
+JavaScript example:
+const parts = token.split(".");
+
+const header = JSON.parse(
+  Buffer.from(parts[0], "base64url").toString()
+);
+
+const payload = JSON.parse(
+  Buffer.from(parts[1], "base64url").toString()
+);
+
+console.log(header);
+console.log(payload);
+
+
+Isse aapko token ke andar ka data dikh jayega.
+
+Lekin koi guarantee nahi hai ki data genuine hai.
+
+JWT decode karna authentication nahi hai.
+B. JWT Signature Verification kya hai?
+Signature verification check karta hai ki token trusted issuer ne sign kiya tha aur token ke contents signing ke baad change nahi kiye gaye.
+
+For example:
+
+Google ne ek ID Token issue kiya:
+{
+  "sub": "123",
+  "email": "admin@example.com",
+  "role": "SUPER_ADMIN"
+}
+
+
+Ab attacker payload ko modify kar deta hai:
+{
+  "sub": "123",
+  "email": "admin@example.com",
+  "role": "SUPER_ADMIN"
+}
+
+
+Actually maan lijiye original role SHOPKEEPER tha, attacker ne usko SUPER_ADMIN kar diya.
+
+Payload change ho gaya, lekin attacker ke paas Google ki private signing key nahi hai.
+
+Isliye original signature modified payload ke saath match nahi karega.
+Signature verification
+Original token
+
+Signature valid → Continue validation.
+Modified token
+
+Signature invalid → Reject token.
+
+Node.js code: JWT verify using jose
+OIDC provider ke ID Token ko verify karne ke liye jose library use kar sakte hain. Example mein Google ke public JWKS endpoint se signing keys resolve hoti hain.
+
+
+npm install jose
+
+
+import { createRemoteJWKSet, jwtVerify } from "jose";
+
+const googleJWKS = createRemoteJWKSet(
+  new URL("https://www.googleapis.com/oauth2/v3/certs")
+);
+
+async function verifyGoogleIdToken(idToken: string) {
+  const { payload } = await jwtVerify(
+    idToken,
+    googleJWKS,
+    {
+      issuer: [
+        "https://accounts.google.com",
+        "accounts.google.com"
+      ],
+      audience: process.env.GOOGLE_CLIENT_ID,
+      algorithms: ["RS256"]
+    }
+  );
+
+  return payload;
+}
+
+
+
+
+Ye signature ke saath issuer, audience, expiry aur algorithm constraints bhi verify karta hai.
+
+OIDC flow mein nonce ko separately stored expected value se compare karna bhi zaroori hai.
+
+Important: JWT payload encrypted nahi hota. Sensitive information jaise password, Aadhaar number ya secrets JWT payload mein mat rakhiye.
+Decoding vs Verification – final comparison
+
+Feature	                            Decoding	            Verification
+Data read kar sakte hain?	        Yes	                        Yes
+Signature check hota hai?	        No	                        Yes
+Token genuine prove hota hai?	    No	                        Signature validity establish hoti hai
+Modified payload detect hota hai?	No	                        Yes
+Authentication ke liye enough?	    No	                        Necessary, but other checks bhi required
+
+
+
+
+
+6. Interview-ready answers – quick revision
+Q3. What is Authorization Code Flow with PKCE?
+
+PKCE is a security extension to OAuth 2.0 Authorization Code Flow. The client generates a random code verifier and sends its SHA-256 challenge to the authorization server. During token exchange, it sends the original verifier, which is validated before tokens are issued.
+
+Q4. What is the difference between state and nonce?
+
+State protects against CSRF and correlates the authorization request with the callback. Nonce is an OIDC parameter used to bind the ID Token to the authentication request and mitigate replay attacks.
+
+Q5. What is the difference between JWT decoding and verification?
+
+Decoding only reads the JWT header and payload without checking authenticity. Verification validates the cryptographic signature and relevant claims such as issuer, audience and expiration to establish that the token is trustworthy.
+
+

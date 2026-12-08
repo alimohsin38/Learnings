@@ -1,0 +1,652 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id              String   @id @default(uuid())
+  name            String
+  slug            String   @unique
+  status          String   @default("ACTIVE")
+  createdAt       DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(6)
+
+  users           User[]
+  roles           Role[]
+  auditLogs       AuditLog[]
+  sessions        Session[]
+}
+
+model User {
+  id                  String    @id @default(uuid())
+  tenantId            String?
+  email               String    @unique
+  fullName            String
+  phone               String?
+  password            String?
+  isActive            Boolean   @default(true)
+  emailVerifiedAt     DateTime?
+  phoneVerifiedAt     DateTime?
+  lastLoginAt         DateTime?
+  mfaEnabled          Boolean   @default(false)
+  mfaSecret           String?
+  passwordResetRequired Boolean  @default(false)
+  createdAt           DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime  @updatedAt @db.Timestamptz(6)
+
+  tenant              Tenant?   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  roles               UserRole[]
+  auditLogs           AuditLog[]
+  sessions            Session[]
+  passwordResetTokens PasswordResetToken[]
+  verificationTokens  VerificationToken[]
+
+  @@unique([tenantId, email])
+}
+
+model Role {
+  id          String      @id @default(uuid())
+  tenantId    String?
+  name        String
+  description String?
+  isSystem    Boolean     @default(false)
+  createdAt   DateTime    @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime    @updatedAt @db.Timestamptz(6)
+
+  tenant      Tenant?     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  users       UserRole[]
+
+  @@unique([tenantId, name])
+}
+
+model UserRole {
+  id        String   @id @default(uuid())
+  userId    String
+  roleId    String
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+}
+
+model Session {
+  id           String    @id @default(uuid())
+  userId       String
+  tenantId     String?
+  sessionKey   String    @unique
+  userAgent    String?
+  ipAddress    String?
+  deviceName   String?
+  expiresAt    DateTime  @db.Timestamptz(6)
+  revokedAt    DateTime? @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant       Tenant?   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime  @db.Timestamptz(6)
+  usedAt    DateTime? @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @db.Timestamptz(6)
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  id        String    @id @default(uuid())
+  userId    String
+  type      String
+  tokenHash String    @unique
+  expiresAt DateTime  @db.Timestamptz(6)
+  usedAt    DateTime? @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @db.Timestamptz(6)
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  tenantId    String?
+  userId      String?
+  action      String
+  entityType  String
+  entityId    String?
+  details     Json?
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model RegistrationFormVersion {
+  id            String                     @id @default(uuid())
+  applicantType  String
+  version       Int                        @default(1)
+  isActive      Boolean                    @default(true)
+  createdAt     DateTime                   @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime                   @updatedAt @db.Timestamptz(6)
+
+  fields        RegistrationFormField[]
+}
+
+model RegistrationFormField {
+  id                  String                  @id @default(uuid())
+  formVersionId       String
+  name                String
+  label               String
+  type                String
+  required            Boolean                 @default(false)
+  visible             Boolean                 @default(true)
+  applicantType       String
+  validation          Json?
+  conditional         Json?
+  options             Json?
+  documentType        String?
+  createdAt           DateTime                @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime                @updatedAt @db.Timestamptz(6)
+
+  formVersion         RegistrationFormVersion @relation(fields: [formVersionId], references: [id], onDelete: Cascade)
+
+  @@index([formVersionId])
+}
+
+model RegistrationApplication {
+  id                          String                 @id @default(uuid())
+  applicantType               String
+  status                     String                 @default("SUBMITTED")
+  businessName               String?
+  ownerName                  String?
+  fullName                   String?
+  mobile                     String
+  email                      String
+  businessCategory           String?
+  address                    String?
+  state                      String?
+  city                       String?
+  pin                        String?
+  gstRegistrationStatus      String?
+  gstin                      String?
+  pan                        String?
+  identityType               String?
+  identityValue              String?
+  shopPhoto                  String?
+  supportingDocuments        Json?
+  payoutInfo                 Json?
+  assignedSubAdminId         String?
+  additionalInfo             Json?
+  initialOwnershipPortfolio  String?
+  freeTrialStart             DateTime?
+  freeTrialEnd               DateTime?
+  rejectionReason            String?
+  createdAt                  DateTime               @default(now()) @db.Timestamptz(6)
+  updatedAt                  DateTime               @updatedAt @db.Timestamptz(6)
+
+  reviewNotes                RegistrationRequestNote[]
+
+  @@index([email])
+  @@index([mobile])
+  @@index([status])
+}
+
+model RegistrationRequestNote {
+  id               String                 @id @default(uuid())
+  registrationId   String
+  actor            String
+  message          String
+  createdAt        DateTime               @default(now()) @db.Timestamptz(6)
+
+  registration     RegistrationApplication @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+
+  @@index([registrationId])
+}
+
+model NotificationChannelConfig {
+  id               String   @id @default(uuid())
+  name             String
+  provider         String
+  isEnabled        Boolean  @default(true)
+  config           Json?
+  createdAt        DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @db.Timestamptz(6)
+}
+
+model SubscriptionPlan {
+  id                 String   @id @default(uuid())
+  code               String   @unique
+  label              String
+  amount             Int
+  gstRate            Int      @default(18)
+  billingCycleDays   Int
+  isActive           Boolean  @default(true)
+  commissionEligible  Boolean  @default(true)
+  createdAt          DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @db.Timestamptz(6)
+
+  subscriptions      Subscription[]
+}
+
+model Subscription {
+  id                  String   @id @default(uuid())
+  shopId              String
+  tenantId            String?
+  planId              String?
+  planCode            String
+  status              String   @default("TRIAL")
+  amount              Int
+  currency            String   @default("INR")
+  currentPeriodStart  DateTime
+  currentPeriodEnd    DateTime
+  gracePeriodEndsAt   DateTime?
+  trialStartsAt       DateTime?
+  trialEndsAt         DateTime?
+  cancelledAt        DateTime?
+  createdAt           DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime @updatedAt @db.Timestamptz(6)
+
+  plan                SubscriptionPlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
+  invoices            SubscriptionInvoice[]
+  payments            PaymentAttempt[]
+  refunds             SubscriptionRefund[]
+  chargebacks        SubscriptionChargeback[]
+
+  @@index([shopId])
+  @@index([status])
+}
+
+model PaymentAttempt {
+  id                 String   @id @default(uuid())
+  subscriptionId     String?
+  shopId             String
+  planCode           String
+  provider           String   @default("RAZORPAY")
+  amount             Int
+  currency           String   @default("INR")
+  status             String   @default("INITIATED")
+  orderId            String
+  providerOrderId    String?
+  paymentId          String?
+  idempotencyKey     String   @unique
+  customerName       String?
+  customerEmail      String?
+  signature          String?
+  metadata           Json?
+  createdAt          DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @db.Timestamptz(6)
+
+  subscription       Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([shopId])
+  @@index([idempotencyKey])
+}
+
+model SubscriptionInvoice {
+  id                 String   @id @default(uuid())
+  subscriptionId     String
+  invoiceNumber      String   @unique
+  amount             Int
+  gstAmount          Int
+  totalAmount        Int
+  status             String   @default("ISSUED")
+  issuedAt           DateTime @default(now()) @db.Timestamptz(6)
+  paidAt             DateTime?
+  createdAt          DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @db.Timestamptz(6)
+
+  subscription       Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+}
+
+model SubscriptionRefund {
+  id                 String   @id @default(uuid())
+  subscriptionId     String
+  amount             Int
+  reason             String?
+  status             String   @default("PENDING")
+  createdAt          DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @db.Timestamptz(6)
+
+  subscription       Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+}
+
+model SubscriptionChargeback {
+  id                 String   @id @default(uuid())
+  subscriptionId     String
+  amount             Int
+  reason             String?
+  status             String   @default("PENDING")
+  createdAt          DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @db.Timestamptz(6)
+
+  subscription       Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+}
+
+model PaymentWebhookEvent {
+  id                 String   @id @default(uuid())
+  provider           String
+  eventType          String
+  payload            Json
+  signature          String?
+  verified           Boolean  @default(false)
+  processedAt        DateTime @default(now()) @db.Timestamptz(6)
+}
+
+model SubscriptionConfig {
+  id                  String   @id @default(uuid())
+  key                 String   @unique
+  value               String
+  description         String?
+  createdAt           DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime @updatedAt @db.Timestamptz(6)
+}
+
+model PortfolioListing {
+  id                  String   @id @default(uuid())
+  shopId              String   @unique
+  shopName            String
+  category            String
+  currentOwner        String
+  status              String   @default("AVAILABLE")
+  portfolioPrice      Int
+  transferFee         Int      @default(250)
+  commissionEligible  Boolean  @default(false)
+  legalOwnershipProtected Boolean @default(true)
+  notes               String?
+  createdAt           DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime @updatedAt @db.Timestamptz(6)
+
+  transferRequests    PortfolioTransferRequest[]
+}
+
+model PortfolioTransferRequest {
+  id                  String   @id @default(uuid())
+  shopId              String
+  shopName            String
+  sellerOwnerId       String
+  buyerSubAdminId     String
+  currentOwner        String
+  requestedPrice      Int
+  transferFee         Int
+  status              String   @default("PURCHASE_REQUESTED")
+  buyerIdentityVerified Boolean @default(false)
+  paymentStatus       String   @default("NOT_INITIATED")
+  paymentVerifiedAt   DateTime?
+  commissionEligible   Boolean  @default(false)
+  amountPaid           Int?
+  createdAt           DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime @updatedAt @db.Timestamptz(6)
+
+  listing             PortfolioListing @relation(fields: [shopId], references: [shopId], onDelete: Cascade)
+  auditTrail          PortfolioTransferAudit[]
+
+  @@index([shopId])
+  @@index([buyerSubAdminId])
+}
+
+model PortfolioTransferAudit {
+  id                  String   @id @default(uuid())
+  transferId          String
+  actor               String
+  action              String
+  details             String
+  createdAt           DateTime @default(now()) @db.Timestamptz(6)
+
+  transfer            PortfolioTransferRequest @relation(fields: [transferId], references: [id], onDelete: Cascade)
+}
+
+model ShopVisitRequest {
+  id                  String   @id @default(uuid())
+  shopId              String
+  shopName            String
+  requestedBy         String
+  shopkeeperId        String
+  proposedDate        DateTime
+  status              String   @default("PENDING")
+  createdAt           DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime @updatedAt @db.Timestamptz(6)
+}
+
+model CommissionRule {
+  id                  String   @id @default(uuid())
+  tenantId            String?
+  mode                String   @default("FIXED")
+  fixedAmount         Int      @default(100)
+  percentageRate      Decimal? @db.Decimal(5, 4)
+  durationDays        Int?
+  payoutFrequency     String   @default("MONTHLY")
+  isActive            Boolean  @default(true)
+  eligibility         String   @default("PAID_SUBSCRIPTION_ONLY")
+  minEligibleBalance  Int      @default(0)
+  createdAt           DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime @updatedAt @db.Timestamptz(6)
+
+  @@index([tenantId])
+}
+
+model CommissionLedger {
+  id                  String   @id @default(uuid())
+  shopId              String
+  subAdminId          String
+  amount              Int
+  status              String   @default("APPROVED")
+  period              String
+  source              String   @default("SUBSCRIPTION")
+  duplicateGuard      String   @unique
+  createdAt           DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime @updatedAt @db.Timestamptz(6)
+
+  @@index([shopId])
+  @@index([subAdminId])
+}
+
+model CommissionAdjustment {
+  id                  String   @id @default(uuid())
+  shopId              String
+  subAdminId          String
+  amount              Int
+  type                String
+  reason              String
+  createdAt           DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([shopId])
+  @@index([subAdminId])
+}
+
+model CommissionPayout {
+  id                  String   @id @default(uuid())
+  shopId              String
+  subAdminId          String
+  amount              Int
+  status              String   @default("PENDING")
+  period              String
+  approvedAt          DateTime?
+  createdAt           DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime @updatedAt @db.Timestamptz(6)
+
+  @@index([shopId])
+  @@index([subAdminId])
+}
+
+model CommissionTransferAttribution {
+  id                  String   @id @default(uuid())
+  shopId              String
+  previousOwnerId     String?
+  currentOwnerId      String
+  transferAt          DateTime
+  attributionMode     String   @default("FULL_PERIOD")
+  createdAt           DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([shopId])
+}
+
+model FinancialYear {
+  id                 String    @id @default(uuid())
+  label              String    @unique
+  startDate          DateTime  @db.Timestamptz(6)
+  endDate            DateTime  @db.Timestamptz(6)
+  isLocked           Boolean   @default(false)
+  openingBalance     Decimal?  @db.Decimal(18, 2)
+  closingBalance     Decimal?  @db.Decimal(18, 2)
+  createdAt          DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime  @updatedAt @db.Timestamptz(6)
+
+  accounts           ChartOfAccount[]
+  journalEntries     JournalEntry[]
+}
+
+model ChartOfAccount {
+  id                 String          @id @default(uuid())
+  financialYearId    String?
+  code               String
+  name               String
+  type               String
+  category           String
+  openingBalance     Decimal         @default(0.00) @db.Decimal(18, 2)
+  currentBalance     Decimal         @default(0.00) @db.Decimal(18, 2)
+  isActive           Boolean         @default(true)
+  createdAt          DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime        @updatedAt @db.Timestamptz(6)
+
+  financialYear      FinancialYear?  @relation(fields: [financialYearId], references: [id], onDelete: SetNull)
+  ledgerEntries      GeneralLedgerEntry[]
+  journalEntryLines  JournalEntryLine[]
+
+  @@unique([financialYearId, code])
+  @@index([financialYearId])
+}
+
+model JournalEntry {
+  id                 String              @id @default(uuid())
+  financialYearId    String?
+  referenceId        String              @unique
+  description        String
+  entryDate          DateTime            @db.Timestamptz(6)
+  status             String              @default("POSTED")
+  reversalOfId       String?
+  debitTotal         Decimal             @db.Decimal(18, 2)
+  creditTotal        Decimal             @db.Decimal(18, 2)
+  createdAt          DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime            @updatedAt @db.Timestamptz(6)
+
+  financialYear      FinancialYear?      @relation(fields: [financialYearId], references: [id], onDelete: SetNull)
+  lines              JournalEntryLine[]
+}
+
+model JournalEntryLine {
+  id                 String      @id @default(uuid())
+  journalEntryId     String
+  accountId          String
+  side              String
+  amount             Decimal     @db.Decimal(18, 2)
+  description        String?
+  createdAt          DateTime    @default(now()) @db.Timestamptz(6)
+
+  journalEntry       JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+  account            ChartOfAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([journalEntryId])
+  @@index([accountId])
+}
+
+model GeneralLedgerEntry {
+  id                 String          @id @default(uuid())
+  accountId          String
+  journalEntryId     String?
+  referenceId        String
+  amount             Decimal         @db.Decimal(18, 2)
+  side               String
+  balanceAfter       Decimal         @db.Decimal(18, 2)
+  entryDate          DateTime        @db.Timestamptz(6)
+  createdAt          DateTime        @default(now()) @db.Timestamptz(6)
+
+  account            ChartOfAccount  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([referenceId])
+}
+
+model InventoryItemLedger {
+  id                 String          @id @default(uuid())
+  sku                String
+  warehouse          String          @default("default")
+  quantity           Decimal         @db.Decimal(18, 3)
+  unitCost           Decimal         @db.Decimal(18, 2)
+  value              Decimal         @db.Decimal(18, 2)
+  movementType       String
+  referenceId        String
+  entryDate          DateTime        @db.Timestamptz(6)
+  createdAt          DateTime        @default(now()) @db.Timestamptz(6)
+
+  @@index([sku])
+  @@index([warehouse])
+}
+
+model CustomerLedgerEntryRecord {
+  id                 String          @id @default(uuid())
+  customerId         String
+  referenceId        String
+  amount             Decimal         @db.Decimal(18, 2)
+  entryType          String
+  balance            Decimal         @db.Decimal(18, 2)
+  entryDate          DateTime        @db.Timestamptz(6)
+  createdAt          DateTime        @default(now()) @db.Timestamptz(6)
+
+  @@index([customerId])
+}
+
+model SupplierLedgerEntryRecord {
+  id                 String          @id @default(uuid())
+  supplierId         String
+  referenceId        String
+  amount             Decimal         @db.Decimal(18, 2)
+  entryType          String
+  balance            Decimal         @db.Decimal(18, 2)
+  entryDate          DateTime        @db.Timestamptz(6)
+  createdAt          DateTime        @default(now()) @db.Timestamptz(6)
+
+  @@index([supplierId])
+}
+
+model CashRegisterEntry {
+  id                 String          @id @default(uuid())
+  financialYear      String
+  paymentMethod      String
+  amount             Decimal         @db.Decimal(18, 2)
+  referenceId        String
+  entryDate          DateTime        @db.Timestamptz(6)
+  createdAt          DateTime        @default(now()) @db.Timestamptz(6)
+
+  @@index([financialYear])
+}
+
+model BankReconciliationEntry {
+  id                 String          @id @default(uuid())
+  financialYear      String
+  referenceId        String
+  amount             Decimal         @db.Decimal(18, 2)
+  status             String          @default("UNCLEARED")
+  entryDate          DateTime        @db.Timestamptz(6)
+  createdAt          DateTime        @default(now()) @db.Timestamptz(6)
+
+  @@index([financialYear])
+}
+
+model GSTReturnSummary {
+  id                 String          @id @default(uuid())
+  financialYear      String
+  outputTax          Decimal         @db.Decimal(18, 2)
+  inputTax           Decimal         @db.Decimal(18, 2)
+  netTax             Decimal         @db.Decimal(18, 2)
+  createdAt          DateTime        @default(now()) @db.Timestamptz(6)
+
+  @@index([financialYear])
+}
+

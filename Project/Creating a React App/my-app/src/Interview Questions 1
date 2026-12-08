@@ -1,0 +1,347 @@
+React Hooks
+
+✅ Fiber Architecture
+
+✅ Reconciliation
+
+✅ Virtual DOM
+
+✅ Concurrent Rendering
+
+✅ Suspense
+
+✅ Server Components
+Server Components vs SSR
+Ye interview mein frequently poochha jaata hai.
+
+- Server Components: Component ka code server par execute hota hai. Iska component implementation browser bundle mein nahi bheja jata.
+
+- SSR (Server-Side Rendering): HTML server par generate karne ki technique hai.
+
+- Client Components: Client-side interactivity support karte hain; framework inka initial HTML server par render bhi kar sakta hai.
+
+Dono mutually exclusive nahi hain. Next.js ek page mein Server Components, Client Components aur server-rendered HTML ko combine kar sakta hai.
+
+Next.js App Router mein components by default Server Components hote hain, jab tak aap client boundary define nahi karte.
+
+how to define client boundary in Next.js App Router?
+Aapko component ke top par "use client" directive likhna hoga. Ye Next.js ko batata hai ki ye component client-side render hoga.
+
+
+✅ React 19 Features
+
+✅ useTransition
+
+✅ useDeferredValue
+
+✅ React Performance Optimization
+
+Release	March 2022	    December 2024 (stable)
+Concurrent Rendering	✅ Introduced	✅ Improved
+Automatic Batching	    ✅	            ✅
+Suspense	           Basic	         Better
+Server Components	   Experimental	     Better Support
+Actions	                ❌	✅ New
+use() Hook	            ❌	✅ New
+Form Handling	        Manual	Native Support
+Metadata	            Manual	Native
+Asset Loading	        Manual	Automatic
+Document Metadata	       Manual	Automatic
+
+Actions
+useActionState()
+useFormStatus()
+useOptimistic()
+use() Hook
+Ref as Prop
+Metadata
+Stylesheet Loading
+Automatic Batching
+Hydration
+Error Reporting
+React Compiler (Future)
+
+
+interviewer callback ke baad ye questions bhi pooch sakta hai:
+
+Callback vs Promise
+Callback Hell kya hota hai?
+Synchronous callback vs Asynchronous callback
+Event Loop ke saath callback kaise kaam karta hai?
+setTimeout callback ka execution flow explain karo.
+
+
+difference between anchor tag and link and why it is required link tag
+in setTimeout and promise which one will execute first:
+promise will execute first because promise is microtask and setTimeout is macrotask. Microtasks are executed before macrotasks in the event loop.
+
+
+webworker
+webhook
+websockets
+Kafka: notification system
+
+
+hcltech
+tcs
+
+
+memory leaks in node js
+how to Optimization an API in nodejs which is suddenly get slow under load
+
+
+Tell me something about your current project and what is your role and responsibilitys there
+create a diagram from draw.io which explain entire project Architecture
+Explain your project lifecycle from requirement gathering to production deployment.
+Longest Common Prefix: const arr = ['bats', 'batsman', 'batmobile'];
+Repeated Characters and Their Count: const str = 'example string Repeated Characters';
+
+how you use copilot and how you use chat gpt in your daily life coding work.
+
+
+what is the difference between redux and redux toolkit and how i will choose
+if i should use redux or reduxtoolkit and if an application already using a
+traditional redux the how i will implement redux toolkit in that application
+and how i will do code refactor and code implementation?
+
+
+Elastic Search
+
+LLM
+
+what is outlet
+
+web vitals:
+These are the metrics that measure the performance of a web page and its user experience. The main web vitals are:
+Largest Contentful Paint (LCP): Measures loading performance. It marks the point in the page load timeline when the main content of the page has likely loaded.
+
+First Input Delay (FID): Measures interactivity. It quantifies the experience users feel when trying to interact with unresponsive pages.
+
+Cumulative Layout Shift (CLS): Measures visual stability. It quantifies how often users experience unexpected layout shifts.
+
+These metrics are important for understanding and improving the user experience on web pages, and they are part of Google's Core Web Vitals initiative.
+
+
+
+worker thred
+character count in mohsin ali
+
+how you will handle error handling in nodejs >> by middleware
+how you will handle centralized error in node js
+
+how you will connect sql in node js:
+
+through mysql2 package and using connection pool for better performance and scalability. Example:
+const mysql = require('mysql2/promise');
+
+const pool = mysql.createPool({
+  host: 'localhost',
+  user: 'your_username',
+  password: 'your_password',
+  database: 'your_database',
+  waitForConnections: true,
+  connectionLimit: 10, // Adjust based on your needs
+  queueLimit: 0
+});
+
+module.exports = pool;
+
+
+
+
+
+
+
+how do you connect mongodb in nodejs >> 
+
+through mongoose package and using connection pool for better performance and scalability. Example:
+const mongoose = require('mongoose');
+
+const connectDB = async () => {
+  try {
+    await mongoose.connect('mongodb://localhost:27017/your_database', {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+      poolSize: 10 // Adjust based on your needs
+    });
+    console.log('MongoDB connected');
+  } catch (err) {
+    console.error(err.message);
+    process.exit(1);
+  }
+};
+
+module.exports = connectDB;
+
+
+
+
+
+striming in nodejs data will come into chunks:
+striming in Node.js allows you to process data in chunks rather than loading the entire data into memory at once. This is particularly useful for handling large files or data streams, as it helps to reduce memory usage and improve performance. Node.js provides built-in modules like `stream` that allow you to create readable and writable streams, enabling efficient data processing.
+
+
+distributed system in nodejs: 
+disgtributed system is a system that consists of multiple independent components that communicate and coordinate with each other to achieve a common goal. In Node.js, distributed systems can be built using various techniques such as microservices architecture, message queues, and distributed databases. These systems can handle large-scale applications and provide scalability, fault tolerance, and high availability.
+
+
+
+
+
+design pertens in frontend and python:
+
+design patterns are reusable solutions to common problems in software design. In frontend development, common design patterns include:
+- Singleton: Ensures a class has only one instance and provides a global point of access to it.
+- Observer: Defines a one-to-many dependency between objects so that when one object changes state, all its dependents are notified.
+- Factory: Provides an interface for creating objects in a superclass but allows subclasses to alter the type of objects that will be created.
+- MVC (Model-View-Controller): Separates an application into three interconnected components, allowing for modularity and separation of concerns.
+
+In Python, common design patterns include:
+- Singleton: Similar to frontend, ensures a class has only one instance.
+- Factory Method: Defines an interface for creating an object but lets subclasses decide which class to instantiate.
+- Decorator: Allows behavior to be added to individual objects, dynamically, without affecting the behavior of other objects from the same class.
+- Strategy: Enables selecting an algorithm's behavior at runtime.
+
+These design patterns help developers create more maintainable, scalable, and efficient code.
+
+
+
+singleton ka real life example batao:
+singleton design pattern ka real-life example hai ek Printer class. Ek office mein sirf ek hi printer hota hai, aur sabhi employees usi printer ko use karte hain. Agar har employee apna alag printer create kare, toh resources waste honge aur printing conflicts ho sakte hain. Isliye, ek single Printer instance create kiya jata hai, jo sabhi employees ke liye accessible hota hai.
+
+
+
+remove duplicates from an array
+
+
+const arr = [1, 2, 2, 5, 3, 2, 4, 5, 4, 6];
+
+const result = [];
+
+for (let i = 0; i < arr.length; i++) {
+    if (!result.includes(arr[i])) {
+        result.push(arr[i]);
+    }
+}
+
+console.log(result);
+
+
+
+
+
+OR
+
+
+
+const arr = [1, 2, 2, 5, 3, 2, 4, 5, 4, 6];
+const result = [];
+
+for (let i = 0; i < arr.length; i++) {
+
+    let isDuplicate = false;
+
+    for (let j = 0; j < i; j++) {
+        if (arr[i] === arr[j]) {
+            isDuplicate = true;
+            break;
+        }
+    }
+
+    if (!isDuplicate) {
+        result.push(arr[i]);
+    }
+}
+
+console.log(result);
+
+
+
+
+
+
+deep copy:
+Ther are multiple way to do deep copy in JS.
+There is a build in method in Javascript and it is recommened.
+structuredClone() – Recommended
+
+
+
+
+
+
+ek custom hook bana kr dikhaao:
+
+custom hooks are reusable javascript function that have statefull react logic
+and it uses react hooks also it's name starts from use.
+
+
+import { useEffect, useState } from "react";
+
+function useFetch(url) {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch data");
+        }
+
+        const result = await response.json();
+
+        setData(result);
+      } catch (err) {
+        setError(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [url]);
+
+  return {
+    data,
+    loading,
+    error
+  };
+}
+
+export default useFetch;
+
+
+
+
+function Users() {
+  const {
+    data,
+    loading,
+    error
+  } = useFetch("https://api.example.com/users");
+
+  if (loading) {
+    return <p>Loading...</p>;
+  }
+
+  if (error) {
+    return <p>{error.message}</p>;
+  }
+
+  return (
+    <div>
+      {data?.map(user => (
+        <p key={user.id}>
+          {user.name}
+        </p>
+      ))}
+    </div>
+  );
+}

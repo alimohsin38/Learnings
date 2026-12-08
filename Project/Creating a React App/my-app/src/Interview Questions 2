@@ -1,0 +1,1722 @@
+🔥 Tier 1 — Most likely
+Array
+Remove duplicates
+Find duplicate elements
+Flatten nested array
+
+String
+Reverse string
+Character frequency
+
+
+🔥 Tier 2 — Senior interview mein aa sakta hai
+
+13	Longest common prefix
+
+const srr = ["flower", "flow", "flight"]
+function longestCommonPrefix(arr) {
+    let prefix = arr[0];
+
+    for (let str of arr) {  
+        while (!str.startsWith(prefix)) {
+            prefix = prefix.slice(0, -1);
+        }
+    }
+
+    return prefix;
+}
+
+
+
+
+
+Ye tum especially prepare karo:
+closure:
+function closureExample() {
+    let count = 0;
+
+    return function() {
+        count++;
+        console.log(count);
+    };
+}
+
+const increment = closureExample();
+increment(); // 1
+increment(); // 2
+increment(); // 3
+
+
+
+1. Debounce
+function debounce(fn, delay) {
+  let timer;
+
+  return function (...args) {
+    clearTimeout(timer);
+
+    timer = setTimeout(() => {
+      fn.apply(this, args);
+    }, delay);
+  };
+}
+
+const search = debounce((value)=>{console.log(value)}, 300)
+
+search('M')
+search('Mo')
+search('Moh')
+
+
+2. Throttle
+function throttle(fn, delay) {
+  let lastCall = 0;
+
+  return function (...args) {
+    const now = Date.now();
+
+    if (now - lastCall >= delay) {
+      lastCall = now;
+      fn.apply(this, args);
+    }
+  };
+}
+3. Deep clone
+function deepClone(obj) {
+  if (obj === null || typeof obj !== "object") {
+    return obj;
+  }
+
+  if (Array.isArray(obj)) {
+    return obj.map(deepClone);
+  }
+
+  const result = {};
+
+  for (const key in obj) {
+    result[key] = deepClone(obj[key]);
+  }
+
+  return result;
+}
+4. Flatten array
+function flatten(arr) {
+  const result = [];
+
+  for (const item of arr) {
+    if (Array.isArray(item)) {
+      result.push(...flatten(item));
+    } else {
+      result.push(item);
+    }
+  }
+
+  return result;
+}
+
+
+
+
+
+
+
+Redux Toolkit slice
+
+
+
+I usually follow the project lifecycle in several phases: 
+requirement gathering, technical analysis and planning, 
+development, testing, code review, staging/UAT, and finally 
+production deployment and monitoring."
+
+
+
+
+
+const promise = new Promise((resolve, reject)=>{
+    let success = false;
+
+    if(success){
+        resolve('Resolved');
+    }else{
+        reject('Rejected');
+    }
+})
+
+
+promise.then((res)=>{console.log(res)}).catch((error)=>{console.log(error)})
+
+
+
+
+Measure
+  ↓
+Identify bottleneck
+  ↓
+Optimize
+  ↓
+Measure again
+
+
+
+
+React application mein kaise improve karoge?
+
+Senior interview mein sirf definitions nahi, optimization approach bhi bata:
+
+Measure
+  ↓
+Identify bottleneck
+  ↓
+Optimize
+  ↓
+Measure again
+
+Tools:
+
+Chrome Lighthouse
+Chrome DevTools Performance
+PageSpeed Insights
+Chrome User Experience Report (CrUX)
+web-vitals library
+
+React-specific examples:
+
+LCP
+→ optimize images
+→ code splitting
+→ reduce JS
+→ improve server/CDN
+
+INP
+→ avoid blocking main thread
+→ split large tasks
+→ optimize React renders
+
+CLS
+→ reserve image/ad dimensions
+→ avoid injecting content unexpectedly
+→ stable fonts/layout
+
+
+
+LCP = Loading
+INP = Interaction
+CLS = Layout stability
+
+
+
+
+import { createSlice } from "@reduxjs/toolkit";
+import { pipeline } from "node:stream"
+
+const counterSlice = createSlice({
+  name: "counter",
+
+  initialState: {
+    count: 0
+  },
+
+  reducers: {
+    increment: (state) => {
+      state.count += 1;
+    }
+  }
+});
+
+export const { increment } = counterSlice.actions;
+
+export default counterSlice.reducer;
+
+
+
+
+
+
+function debouncing(fn, delay){
+    let timer;
+
+    return function(...args){
+        clearTimeout(timer);
+
+        timer = setTimeout(()=>{
+            fn.apply(this, args);
+        }, delay);
+    }
+}
+
+const search = debouncing((value)=>{console.log(value)}, 300);
+
+search('a');
+search('adfdf');
+search('adfdfd');
+search('adfdfdt');
+search('adfdfder');
+search('adfdfdw');
+
+
+
+
+
+
+
+
+const user = {
+    name: 'John'
+}
+
+function userDetails(age, gender){
+    console.log('Hi ' + this.name + ' Age:' + age + ' Gender:' + gender);
+}
+
+userDetails.call(user, 30, 'Male');
+userDetails.apply(user, [30, 'Males']);
+const userBind = userDetails.bind(user, 30, 'Males');
+userBind();
+
+
+
+
+
+
+
+const arr = [1, 2, 2, 5, 3, 2, 4, 5, 4, 6];
+
+const result = [];
+const duplicateResult = [];
+
+for(let i=0; i<arr.length; i++){
+    let isDuplicate = false;
+
+    for(let j=0; j<i; j++){
+        if(arr[i] === arr[j]){
+            isDuplicate = true;
+            duplicateResult.push(arr[j]);
+        }
+    }
+
+    if(!isDuplicate){
+        result.push(arr[i]);
+    }
+}
+
+console.log(result)
+console.log([...new Set(duplicateResult)])
+
+
+
+
+
+
+
+
+function longestCommonPrefix(arr){
+    let prefix = arr[0];
+
+    for(let str of arr){
+        while(!str.startsWith(prefix)){
+            prefix = prefix.slice(0, -1);
+        }
+    }
+
+    return prefix;
+}
+
+console.log(longestCommonPrefix(['Bat', 'Batman', 'Battries']));
+
+
+
+
+
+
+import React from 'react';
+import {useState} from 'react';
+
+export default function Accordian(){
+  const [accToggle, setAccToggle] = useState(false);
+  const [data, setData] = useState([
+    {id:'1', title:'Title 1', des: 'Description 1', toggleShowHide: false},
+    {id:'2', title:'Title 2', des: 'Description 2', toggleShowHide: false}
+  ]);
+
+  const handleToggle = (item)=>{
+    let updatedData = data.map((dataitem)=>{
+      return (dataitem.id === item.id ? {...item, toggleShowHide: !dataitem.toggleShowHide} : dataitem);
+    });
+
+    setData(updatedData);
+  }
+
+  return (
+    <div>
+      {data?.map((dataItem)=>{
+          return (
+            <div key={dataItem.id} onClick={()=>{handleToggle(dataItem)}}>
+              {dataItem.title}
+              <p>{dataItem.toggleShowHide && dataItem.des}</p>
+            </div>
+          );
+      })}
+    </div>
+  )
+}
+
+
+
+
+
+
+// A page with three text boxes each text box have validation message is as follows
+// if input text length <3 status message should be too short
+// else status message should All good
+
+import React, {useState} from 'react';
+
+export default function TextBox(){
+  const [name, setName] = useState();
+  const [email, setEmail] = useState();
+  const [profession, setProfession] = useState();
+
+  const [nameError, setNameError] = useState();
+  const [emailError, setEmailError] = useState();
+  const [professionError, setProfessionError] = useState();
+
+  const handleChange = (event)=> {
+    if(event.target.id === 'name'){
+      setName(event.target.value);
+      event.target.value.length < 3 ? setNameError('Too Short') : setNameError('All Good');
+    }
+
+    if(event.target.id === 'email'){
+      setEmail(event.target.value);
+      event.target.value.length < 3 ? setEmailError('Too Short') : setEmailError('All Good');
+    }
+
+    if(event.target.id === 'profession'){
+      setProfession(event.target.value);
+      event.target.value.length < 3 ? setProfessionError('Too Short') : setProfessionError('All Good');
+    }
+  }
+
+  return(
+    <div>
+      <div>
+        <input id='name' type="text" value={name} placeholder='Name' onChange={handleChange} />
+        <span>{nameError}</span>
+      </div>
+
+      <div>
+        <input id='email' type="text" value={email} placeholder='Email' onChange={handleChange} />
+        <span>{emailError}</span>
+      </div>
+
+      <div>
+        <input id='profession' type="text" value={profession} placeholder='Profession' onChange={handleChange} />
+        <span>{professionError}</span>
+      </div>
+    </div>
+  )
+}
+
+
+
+
+import {useState} from 'react';
+
+export default function App() {
+    const [rows, setRows] = useState([
+        {id: '1', firstSeat: ' ', secondSeat: ' ', thirdSeat: ' ', fourthSeat: ' '},
+        {id: '2', firstSeat: ' ', secondSeat: ' ', thirdSeat: ' ', fourthSeat: ' '},
+        {id: '3', firstSeat: ' ', secondSeat: ' ', thirdSeat: ' ', fourthSeat: ' '},
+    ]);
+
+  return (<div>
+      {rows.map((rowItem)=>{
+          return (<div style={{textAlign: 'center'}}>
+              <span style={
+                  {border: '1px solid #ccc',
+                   padding: '5px 5px',
+                   margin: '5px, 5px',
+                    backgroundColor: 'green',
+                    borderRadius: '20%',}
+              }>{rowItem.firstSeat}</span>
+
+              <span style={
+                  {border: '1px solid #ccc',
+                   padding: '5px 5px',
+                   margin: '5px, 5px',
+                    backgroundColor: 'green',
+                    borderRadius: '20%',}
+              }>{rowItem.secondSeat}</span>
+
+              <span style={
+                  {border: '1px solid #ccc',
+                   padding: '5px 5px',
+                   margin: '5px, 5px',
+                    backgroundColor: 'green',
+                    borderRadius: '20%',}
+              }>{rowItem.thirdSeat}</span>
+
+              <span style={
+                  {border: '1px solid #ccc',
+                   padding: '5px 5px',
+                   margin: '5px, 5px',
+                    backgroundColor: 'green',
+                    borderRadius: '20%',}
+              }>{rowItem.fourthSeat}</span>
+              </div>)
+      })}
+  </div>)
+}
+
+
+
+const url1 = Promise.resolve("Data from URL 1");
+const url2 = Promise.resolve("Data from URL 2");
+
+Promise.all([url1, url2])
+  .then(([resUrl1, resUrl2]) => {
+    console.log(resUrl1);
+    console.log(resUrl2);
+  });
+
+
+
+
+OR
+
+const url1 = Promise.resolve("Data from URL 1");
+const url2 = Promise.resolve("Data from URL 2");
+
+async function getData() {
+  const [resUrl1, resUrl2] = await Promise.all([
+    url1,
+    url2
+  ]);
+
+  console.log(resUrl1, resUrl2);
+}
+
+getData();
+
+
+
+
+
+
+const user = 'mohsin'
+
+function person(age, profession){
+    console.log(String(this), age, profession);
+}
+
+person.call(user, 30, 'Software Engineer');
+
+
+
+
+
+
+
+const cache = new LRUCache(2);
+
+cache.put(1, "A");
+cache.put(2, "B");
+
+console.log(cache.get(1)); // A
+
+cache.put(3, "C");
+
+
+console.log(cache.get(2)); // -1
+
+
+
+
+
+useeffect main return statement kya krta hai. >> it is a cleanup function, it will run before the component unmounts or before the next effect runs. It is used to clean up subscriptions, timers, or any other side effects to prevent memory leaks.
+
+
+
+setState(a,b, ()=>{}) ye same cheez functional compnent main kaise karege
+in setState will will have a updater funciton for example:
+const [state, setState] = useState(initialState);
+
+useEffect(() => {
+  // Perform some side effect here
+
+  // Update state with a callback
+  setState(prevState => {
+    const newState = { ...prevState, someProperty: newValue };
+    // Perform any additional logic here if needed
+    return newState;
+  });
+} 
+
+
+
+
+
+debouncing main fn.apply main apply ka kya role hai
+in package.json tiled and carrot sign means what in versions
+
+
+
+
+sql injections. >>  Safe approach — parameterized query:
+const [rows] = await db.execute(
+  "SELECT id, email FROM users WHERE email = ?",
+  [email]
+);
+
+
+api versioning >> for example, 
+
+const express = require("express");
+const app = express();
+
+// V1 API
+app.get("/api/v1/users/:id", (req, res) => {
+  res.json({
+    id: req.params.id,
+    name: "Mohsin Ali"
+  });
+});
+
+// V2 API
+app.get("/api/v2/users/:id", (req, res) => {
+  res.json({
+    id: req.params.id,
+    firstName: "Mohsin",
+    lastName: "Ali"
+  });
+});
+
+app.listen(3000, () => {
+  console.log("Server running on port 3000");
+});
+
+
+
+how to connect mongodb in nodejs:
+
+through mongoose:
+
+npm install mongoose
+
+MONGO_URI=mongodb://localhost:27017/myapp
+
+const mongoose = require("mongoose");
+
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => {
+    console.log("MongoDB connected");
+  })
+  .catch((error) => {
+    console.error("MongoDB connection failed:", error);
+  });
+
+
+
+  Hydration: when we Existing server-generated HTML ko React ke saath interactive banata hai: and html main event handlers ko attach karta hai. It is the process of attaching event listeners to the existing HTML markup that was rendered on the server. This allows React to take over the static HTML and make it dynamic and interactive on the client side.
+
+  for exampleit is Client-only: 
+  
+  function App() {
+  const [time, setTime] = useState("");
+
+  useEffect(() => {
+    setTime(new Date().toLocaleTimeString());
+  }, []);
+
+  return <div>{time}</div>;
+}
+
+
+
+
+
+setTimeout(fn, 0): timer eligible hone par callback schedule karta hai.
+
+
+
+setImmediate(fn): check phase ke liye callback schedule karta hai.
+
+
+
+process.nextTick(fn): current operation ke baad, event loop continue hone se pehle callback queue process hoti hai.
+
+
+
+
+
+Q8. What is the difference between Promise and async/await?
+async/await Promises ke saath asynchronous code likhne ka readable syntax hai.
+async function getUser() {
+  try {
+    const response = await fetchUser();
+    return response;
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+}
+
+
+- async function hamesha Promise return karta hai.
+- await current async function ki continuation ko pause karta hai, poore event loop ko nahi.
+- try/catch awaited operation ki rejection handle kar sakta hai.
+
+
+
+
+
+Cluster in nodejs: Multiple Node.js processes
+
+
+
+
+
+
+
+Q12. What is a memory leak, and how do you debug it?
+Memory leak mein objects unnecessary references ki wajah se memory mein retained rehte hain.
+Common causes:
+- Unbounded arrays ya caches
+- Event listeners remove na karna
+- Timers clear na karna
+- Long-lived closures mein large objects retain hona
+Detection:
+console.log(process.memoryUsage());
+
+
+Production investigation mein heap snapshots, allocation profiling aur repeated load tests use karo.
+
+
+
+
+
+Q14. How do you improve Node.js API performance?
+Interview mein ek structured approach batao:
+1. Measure: Latency p50/p95/p99, throughput, errors, CPU, memory aur event-loop lag.
+2. Optimize database: Indexes, query plans, projection aur pagination.
+3. Avoid blocking: CPU-heavy tasks ko worker pool ya background jobs mein move karo.
+4. Cache: Redis ya in-memory cache where appropriate.
+5. Control concurrency: DB connection pools, request limits aur backpressure.
+6. Scale: Load balancing aur horizontal scaling.
+7. Validate: Load test aur production monitoring.
+
+
+OR
+
+event loop
+cache
+DB
+third party APIs
+logs checking
+find bottlenecks
+load testing
+
+
+
+
+
+
+What is rate limiting?
+ate Limiting ka simple meaning hai: ek user kitni baar API ko call kar sakta hai, uski limit set karna.
+
+Example
+
+Maan le, tune ek login API banayi hai.
+- Ek user ko 1 minute mein 5 requests allow hain.
+- Pehli 5 requests successful ho sakti hain.
+- 6th request par server 429 Too Many Requests response dega.
+- Agle minute mein limit reset ho sakti hai, depending on the configuration.
+Rate limiting kyun use karte hain?
+- Server ko overload hone se bachane ke liye.
+- Brute-force login attacks ko reduce karne ke liye.
+- API ka misuse rokne ke liye.
+
+Node.js example
+
+Express mein express-rate-limit package use kar sakte hain:
+const rateLimit = require("express-rate-limit");
+
+const limiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  limit: 5,            // Maximum 5 requests
+  message: "Too many requests. Try again later."
+});
+
+app.use("/api/login", limiter);
+
+
+Interview mein simple answer:
+“Rate limiting restricts how many requests a user can make to an API within a specific time. It helps prevent abuse, brute-force attacks, and server overload.”
+Bhai, bas yaad rakh: Rate limiting = Requests par time-based limit.
+
+
+
+
+
+Q23. What is connection pooling?
+Connection pool database connections ko reuse karta hai, taaki har request par naya connection establish na karna pade.
+Benefits:
+- Connection setup overhead kam
+- Database resource usage controlled
+- Better throughput
+
+
+
+
+
+console.log('A');
+
+setTimeout(() => {
+  console.log('B');
+});
+
+Promise.resolve('C').then((value) => {
+  console.log(value);
+});
+
+
+A
+C
+B
+
+
+
+Aisa kyun hota hai?
+1
+
+console.log('A') — Synchronous
+Immediately execute hota hai, isliye sabse pehle A print hota hai.
+
+
+
+2
+
+Promise.then() — Microtask
+Promise resolve hone ke baad callback microtask queue mein jaata hai. Synchronous code ke baad C print hota hai.
+
+
+
+3
+
+setTimeout() — Timer callback
+Timer callback baad mein execute hota hai, isliye B print hota hai.
+
+
+
+
+What challenges have you faced in your development career, especially as a Team Lead?
+
+One of the biggest challenges I have faced has been balancing technical excellence, project deadlines, and team productivity.
+
+As a Team Lead, I have faced situations where requirements changed frequently, deadlines were tight, and the team had to maintain code quality while delivering new features. My approach was to break down complex requirements into smaller tasks, prioritize work based on business impact, conduct code reviews, and maintain clear communication with stakeholders.
+
+Another challenge was improving application performance and maintainability in large codebases. I focused on identifying bottlenecks, encouraging reusable component development, following coding standards, and promoting unit testing to reduce production issues.
+
+From a leadership perspective, I also learned that every team member has different strengths and learning needs. I focused on mentoring developers, providing constructive feedback, and helping the team resolve blockers.
+
+
+
+
+indexing in mongodb: 
+2. MongoDB mein index kaise create karein?
+Maan le collection ka naam users hai.
+db.users.createIndex({ email: 1 });
+
+
+- email: jis field par index banana hai.
+- 1: ascending order.
+- -1: descending order.
+Example query:
+db.users.find({ email: "mohsin@example.com" });
+
+
+Agar query index ke saath compatible hai, toh MongoDB email index use kar sakta hai.
+
+
+
+
+Query index use kar rahi hai ya nahi, kaise check karein?
+db.users
+  .find({ email: "mohsin@example.com" })
+  .explain("executionStats");
+
+
+Important fields:
+- winningPlan: MongoDB ne kaunsa plan choose kiya.
+- IXSCAN: Index scan use hua.
+- COLLSCAN: Collection scan use hua.
+- totalDocsExamined: Kitne documents examine hue.
+- totalKeysExamined: Kitne index keys examine hue.
+- nReturned: Kitne documents return hue.
+
+
+
+
+const arr = [0100010010000000111010101] 
+// convert it first into an string
+console.log(arr.sort((a,b)=>{return a-b}));
+
+
+
+
+package.json main recon kya hota hai
+
+
+
+
+instagram, facebook etc main ek month ya usse zayada tak login rehta hai, ye kaise possible hai?
+
+Ye possible hai through JWT (JSON Web Tokens) or session tokens stored in cookies or local storage.
+1. JWT: Server ek signed token generate karta hai jab user login karta hai. Ye token user ke browser mein store hota hai (usually in localStorage or cookies). Token ke andar expiration time hota hai, aur jab user next time request bhejta hai, server token ko verify karta hai aur user ko authenticate karta hai.
+2. Session Tokens: Server ek unique session ID generate karta hai aur user ke browser mein cookie ke through store karta hai. Server session data ko memory ya database mein store karta hai. Jab user next time request bhejta hai, server session ID ko verify karta hai aur user ko authenticate karta hai.
+
+In dono approaches mein, token ya session ID ke expiration time ko set karke long-term login maintain kiya ja sakta hai.
+
+
+
+
+
+
+
+
+
+1. Quick comparison
+Feature	WebSocket	
+websocket is a protocol that provides full-duplex communication channels over a single TCP connection. It allows real-time, bidirectional communication between a client (like a web browser) and a server. WebSockets are commonly used for applications that require low-latency updates, such as chat applications, online gaming, and live data feeds.
+
+
+Webhook	
+Webhooks are user-defined HTTP callbacks that are triggered by specific events. When an event occurs, the source site makes an HTTP request to the URL configured for the webhook. Webhooks are commonly used for integrating different services, such as sending notifications or updating data in real-time.
+
+
+
+Web Worker	
+web workers are a way to run JavaScript code in the background, separate from the main execution thread of a web application. This allows for concurrent processing and can help improve performance by offloading heavy computations or tasks that would otherwise block the user interface. Web workers communicate with the main thread using message passing.
+
+
+Worker Thread
+worker threads in Node.js are a way to run JavaScript code in parallel, separate from the main event loop. This allows for concurrent processing and can help improve performance by offloading CPU-intensive tasks or tasks that would otherwise block the event loop. Worker threads communicate with the main thread using message passing.
+
+
+
+
+in package.json how to maintain versions of dependencies?
+In package.json, you can maintain versions of dependencies using version numbers and version ranges. Here are some common ways to specify versions:
+
+1. Exact Version:
+   - Example: "express": "4.17.1"
+   - This will install exactly version 4.17.1 of the express package.
+
+2. Caret (^) Version:
+   - Example: "express": "^4.17.1"
+   - This allows updates that do not change the leftmost non-zero digit. It will install any version from 4.17.1 up to, but not including, 5.0.0.
+
+3. Tilde (~) Version:
+   - Example: "express": "~4.17.1"
+   - This allows updates to the most recent patch version, but not minor or major versions. It will install any version from 4.17.1 up to, but not including, 4.18.0.
+
+4. Greater Than or Equal To (>=) Version:
+   - Example: "express": ">=4.17.1"
+   - This allows any version greater than or equal to 4.17.1.
+
+5. Less Than (<) Version:
+   - Example: "express": "<5.0.0"
+   - This allows any version less than 5.0.0.
+
+6. Range of Versions:
+   - Example: "express": ">=4.17.1 <5.0.0"
+   - This allows any version between 4.17.1 (inclusive) and 5.0.0 (exclusive).
+
+7. Latest Version:
+   - Example: "express": "latest"
+   - This will always install the latest version of the package.
+
+By using these versioning strategies, you can control which versions of dependencies are installed in your project, ensuring compatibility and stability.
+
+in package.json * is used to specify that any version of the dependency is acceptable. For example, "express": "*" means that any version of the express package can be installed, regardless of its version number. This is generally not recommended for production applications, as it can lead to unexpected behavior if a new version introduces breaking changes.
+
+
+
+
+
+
+
+
+Event Loop in Node.js is a mechanism that allows Node.js to handle asynchronous operations efficiently. It is responsible for managing the execution of callbacks, handling I/O operations, and ensuring that the application remains responsive.
+
+Execute the main script (synchronous code)
+Process any microtasks (Promises, process.nextTick)
+Execute timers (setTimeout, setInterval)
+Run I/O callbacks (file system, network operations)
+Process setImmediate callbacks
+Handle close events (like socket.on('close'))
+
+
+
+The event loop works in the following way:
+
+1. Node.js runs on a single thread, but it can handle multiple concurrent operations using non-blocking I/O.
+2. When an asynchronous operation (like reading a file or making a network request) is initiated, Node.js registers a callback function to be executed once the operation is complete.
+3. The event loop continuously checks for completed operations and executes their corresponding callbacks in the order they were registered.
+4. This allows Node.js to handle many operations simultaneously without blocking the main thread, making it suitable for building scalable and high-performance applications.
+
+In summary, the event loop is a core part of Node.js that enables it to perform non-blocking I/O operations and manage asynchronous tasks efficiently.
+
+
+
+
+
+
+Interview ke liye yaad rakhiye: Is example mein state CSRF-related callback protection deta hai, PKCE code_verifier authorization code exchange ko protect karta hai, aur access token protected Google API access karne ke liye use hota hai. OAuth 2.0 authorization framework hai; user login ki identity layer ke liye OIDC OpenID Connect (OIDC) use hota hai. there also some security keywords like: state, code_verifier, access token, refresh token, PKCE, CSRF, OIDC, OAuth 2.0, OpenID Connect, authorization code exchange, protected API access with client secret, and user identity verification.
+PKCE ko “Pixy” pronounce karte hain. Iska full form hai Proof Key for Code Exchange.
+
+PKCE stands for Proof Key for Code Exchange. It is a security extension to the OAuth 2.0 Authorization Code Flow.
+
+The client generates a cryptographically random code verifier and derives a code challenge from it using SHA-256. The code challenge is sent with the authorization request. 
+
+
+
+
+ORM: Object-Relational Mapping example Prisima:
+
+ORM (Object-Relational Mapping):
+• What it does: Translates code classes and objects into tables, rows, and columns in relational databases.
+• Database type: Relational databases (SQL) like PostgreSQL, MySQL, SQLite, and Microsoft SQL Server.
+• Data structure: Rigid, predefined schemas with strict tables and foreign-key relationships.
+• Popular examples: SQLAlchemy (Python), Hibernate (Java), Prisma / TypeORM / Sequelize (Node.js), and Entity Framework (.NET).
+
+
+
+ODM: Object-Document Mapping example MongoDB document in a collection
+
+ODM (Object-Document Mapping):
+• What it does: Translates code objects directly into flexible JSON- or BSON-like documents.
+• Database type: Non-relational document databases (NoSQL) like MongoDB and CouchDB.
+• Data structure: Flexible, schema-less or semi-structured documents (collections).
+• Popular examples: Mongoose (Node.js), MongoEngine (Python), Doctrine MongoDB ODM (PHP), and Typegoose.
+
+
+
+
+
+
+
+
+
+
+Mongodb Important aggregation stages or pipeline stages:
+1. $match: Filters documents based on specified criteria.
+2. $group: Groups documents by a specified key and performs aggregations.
+3. $project: Reshapes documents, including or excluding fields.
+4. $sort: Sorts documents based on specified fields.
+5. $limit: Limits the number of documents passed to the next stage.
+6. $skip: Skips a specified number of documents.
+7. $unwind: Deconstructs an array field from the input documents to output a document for each element.
+8. $lookup: Performs a left outer join with another collection.
+9. $addFields: Adds new fields to documents or modifies existing ones.
+10. $replaceRoot: Replaces the input document with the specified document.
+
+
+
+Ek important clarification: Database query ke liye universally koi fixed maximum RAM limit nahi hoti. MongoDB ka 100 MB threshold aggregation stages ke liye hai, poori database query ya server ki total RAM limit nahi.
+
+
+
+
+
+transaction in mongodb:
+MongoDB mein transactions ka use multiple operations ko ek atomic unit ke roop mein execute karne ke liye hota hai. Agar transaction ke andar koi operation fail ho jata hai, toh poora transaction rollback ho jata hai, aur database ki state pehle ki tarah hi rehti hai.
+
+Example:
+
+const session = await mongoose.startSession();
+session.startTransaction();
+
+try {
+  await User.create([{ name: 'Alice' }], { session });
+  await Order.create([{ userId: user._id, product: 'Book' }], { session });
+
+  await session.commitTransaction();
+} catch (error) {
+  await session.abortTransaction();
+} finally {
+  session.endSession();
+}
+
+
+
+
+
+saga pattern:
+What is Saga Pattern?
+Saga Pattern is a distributed transaction management pattern where a large business transaction is divided into multiple local transactions.
+
+example:
+create pending order > validate payment > update inventory > confirm order
+
+
+react fiber reconcilation:
+it will devide the rendering work into small units of work called fibers. Each fiber represents a component and its state. React will process these fibers in a prioritized manner, allowing it to pause and resume work as needed. This enables React to efficiently update the UI without blocking the main thread, resulting in smoother user experiences.
+
+it will prioritize the rendering of components based on their importance and urgency.
+component A
+component B
+component C
+
+
+
+
+
+1. What is Idempotency?
+Interview definition:
+
+"An operation is called idempotent if executing it multiple times produces the same result as executing it once."
+
+Simple words mein: Aap ek hi API ko 1 baar call karein ya 10 baar, final state same rehni chahiye.
+
+customer payment 1000 ka ek baar deduct ho, 10 baar call karne par bhi 1000 hi deduct ho, na ki 10000.
+
+Iske liye commonly Idempotency-Key header use karte hain.
+
+fetch("/api/payments", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "Idempotency-Key": "PAYMENT-123". <<<
+  },
+  body: JSON.stringify({
+    amount: 1000,
+    userId: 101
+  })
+});
+
+
+Q: Suppose payment API successfully processes payment, but response frontend tak nahi pahunchta. Frontend retry karta hai. Duplicate payment kaise prevent karenge?
+
+Answer:
+
+"I would implement an idempotency-key mechanism. The client sends a unique key for each logical payment operation. The backend atomically stores that key with a unique constraint and tracks its processing status. If the same request is retried, the backend returns the previously stored result instead of processing another payment. I would also ensure concurrency handling and use the payment gateway's idempotency mechanism."
+
+
+
+
+
+
+if there are three api call on front end and one of the call i want to stop then how to do:
+
+AbortController:
+
+const controller = new AbortController();
+
+const signal = controller.signal;
+
+const api1 = fetch("/api/users");
+
+const api2 = fetch("/api/products", { signal });
+
+const api3 = fetch("/api/orders");
+
+// Only API 2 will be cancelled
+controller.abort();
+
+
+Yahaan controller.abort() sirf API 2 ko cancel karega, kyunki sirf usi request ko signal diya gaya hai.
+
+
+in useEffect:
+import { useEffect } from "react";
+
+function Dashboard() {
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetch("/api/users");
+
+    fetch("/api/products", {
+      signal: controller.signal
+    });
+
+    fetch("/api/orders");
+
+    return () => {
+      controller.abort();
+    };
+  }, []);
+
+  return <h1>Dashboard</h1>;
+}
+
+
+
+
+
+
+solid perton:
+
+clean archetecture:
+
+
+
+deisen pertons:
+there are 23 design patterns in software development, which can be categorized into three main types: Creational, Structural, and Behavioral patterns. Here are some of the most commonly used design patterns:
+
+Creational Patterns:
+1. Singleton Pattern.
+2. Factory Pattern.
+3. Abstract Factory Pattern
+4. Builder Pattern
+5. Prototype Pattern
+
+Structural Patterns:
+6. Adapter Pattern.
+7. Bridge Pattern
+8. Composite Pattern
+9. Decorator Pattern.
+10. Facade Pattern
+11. Flyweight Pattern
+12. Proxy Pattern
+
+Behavioral Patterns:
+13. Chain of Responsibility Pattern
+14. Command Pattern
+15. Interpreter Pattern
+16. Iterator Pattern
+17. Mediator Pattern
+18. Memento Pattern
+19. Observer Pattern.
+20. State Pattern
+21. Strategy Pattern.
+22. Template Method Pattern
+23. Visitor Pattern
+
+These design patterns provide solutions to common software design problems and help in creating maintainable, scalable, and reusable code.
+
+
+
+module pattern in nodejs:
+The module pattern in Node.js is a design pattern that allows you to encapsulate code into reusable modules. It helps in organizing code, maintaining a clean namespace, and promoting code reusability. In Node.js, each file is treated as a separate module, and you can export and import functionality between modules using the CommonJS module system.
+
+Here's an example of the module pattern in Node.js:
+
+// mathUtils.js (Module)
+function add(a, b) {
+  return a + b;
+}
+
+function subtract(a, b) {
+  return a - b;
+}
+
+// Exporting functions
+module.exports = {
+  add,
+  subtract
+};
+
+// main.js (Using the Module)
+const mathUtils = require('./mathUtils');
+
+const sum = mathUtils.add(5, 3);
+const difference = mathUtils.subtract(5, 3);
+
+console.log(`Sum: ${sum}`); // Output: Sum: 8
+console.log(`Difference: ${difference}`); // Output: Difference: 2
+
+In this example, we have a module called mathUtils.js that contains two functions: add and subtract. We export these functions using module.exports. In the main.js file, we import the mathUtils module using require and use its functions to perform calculations.
+
+The module pattern allows you to create self-contained modules with their own scope, preventing variable collisions and promoting code organization. It is widely used in Node.js applications to structure code into manageable units.       
+
+
+
+
+
+
+dependency injection in nodejs:
+Dependency Injection (DI) is a design pattern that allows you to inject dependencies into a class or function rather than creating them internally. In Node.js, DI can be implemented using various techniques, such as constructor injection, setter injection, or using DI libraries.
+
+Here's an example of dependency injection in Node.js using constructor injection:
+
+// database.js (Dependency)
+class Database {
+  constructor(connectionString) {
+    this.connectionString = connectionString;
+  }
+
+  connect() {
+    console.log(`Connecting to database: ${this.connectionString}`);
+  }
+}
+
+// userService.js (Dependent Class)
+class UserService {
+  constructor(database) {
+    this.database = database;
+  }
+
+  getUser(id) {
+    this.database.connect();
+    console.log(`Fetching user with ID: ${id}`);
+  }
+}
+
+// main.js (Injecting Dependency)
+const Database = require('./database');
+const UserService = require('./userService');
+
+const db = new Database('mongodb://localhost:27017/myapp');
+const userService = new UserService(db);
+
+userService.getUser(1);
+
+In this example, we have a Database class that represents a dependency. The UserService class depends on the Database class to fetch user data. Instead of creating a new instance of the Database class inside the UserService, we inject the dependency through the constructor.
+
+In main.js, we create an instance of the Database class and pass it to the UserService constructor. This allows us to easily swap out the Database implementation if needed, promoting flexibility and testability.
+
+Dependency injection helps in decoupling components, making them easier to test and maintain. It is commonly used in Node.js applications to manage dependencies and improve code organization.
+
+
+
+
+What are the stages of a CI/CD pipeline?
+
+Developer Push Code
+        |
+        v
+Source Control (GitHub)
+        |
+        v
+Install Dependencies
+        |
+        v
+Linting & Code Quality
+        |
+        v
+Unit Testing
+        |
+        v
+Build Application
+        |
+        v
+Security Scanning
+        |
+        v
+Docker Image Creation
+        |
+        v
+Push Image to Registry
+        |
+        v
+Deploy to Staging
+        |
+        v
+Integration / E2E Tests
+        |
+        v
+Production Deployment
+        |
+        v
+Monitoring
+
+
+
+
+
+Q4. Why do we need CI/CD?
+- Faster software delivery.
+- Early bug detection.
+- Reduced manual deployment errors.
+- Consistent deployments.
+- Automated testing.
+- Faster feedback for developers.
+- Easier rollback and release management.
+
+
+
+
+Q6. What is Jenkins?
+Jenkins is an open-source automation server used to build CI/CD pipelines.
+
+It supports:
+- Automated builds.
+- Automated testing.
+- Deployment.
+- Plugin integrations.
+- Distributed builds using agents.
+
+
+
+
+Q7. What is GitHub Actions?
+GitHub Actions is GitHub's automation platform that allows you to execute workflows based on events such as push, pull request, release or scheduled triggers.
+
+
+
+Q9. What is a Jenkinsfile?
+Jenkinsfile is a file that defines pipeline stages and automation steps using Pipeline syntax.
+
+
+
+Q10. What are GitHub Actions runners?
+Runners are machines that execute workflow jobs.
+
+Types:
+- GitHub-hosted runners.
+- Self-hosted runners.
+
+
+
+
+
+
+Q11. Why do we use Docker in CI/CD?
+Docker packages application code, dependencies and runtime configuration into a container image.
+
+Benefits:
+- Consistent environments.
+- Portability.
+- Easier deployment.
+- Reproducible builds.
+- Simplified scaling.
+
+
+
+Q14. What is Kubernetes?
+Kubernetes is a container orchestration platform used to deploy, manage and scale containerized applications.
+
+Important concepts:
+- Pod
+- Deployment
+- Service
+- Ingress
+- ConfigMap
+- Secret
+- HPA (Horizontal Pod Autoscaler)
+- Rolling Update
+- Rollback
+
+
+
+
+
+Q15. How does CI/CD deploy to Kubernetes?
+
+Code Push
+   |
+   v
+GitHub Actions
+   |
+   v
+Run Tests
+   |
+   v
+Build Docker Image
+   |
+   v
+Push to Container Registry
+   |
+   v
+Update Kubernetes Deployment
+   |
+   v
+Kubernetes Pulls Image
+   |
+   v
+Create / Update Pods
+   |
+   v
+Health Checks
+   |
+   v
+Application Running
+
+
+
+
+
+
+
+
+Q16. What is Blue-Green Deployment?
+Two environments maintain kiye jaate hain:
+- Blue: Current production.
+- Green: New version.
+New version Green environment mein deploy aur test hota hai. Traffic switch hone ke baad Green production ban jata hai.
+
+
+
+
+Q21. What is SonarQube?
+SonarQube is a code quality and security analysis tool.
+
+It detects:
+- Bugs.
+- Code smells.
+- Vulnerabilities.
+- Duplicated code.
+- Maintainability issues.
+
+
+
+
+Q25. What is a quality gate?
+Quality gate ek set of conditions hai jo pipeline ko pass karna hota hai before allowing the next stage.
+
+Example:
+- Unit tests pass.
+- No critical security vulnerabilities.
+- Code coverage meets configured threshold.
+- Build succeeds.
+
+
+
+
+Q26. Your CI/CD pipeline is failing. How will you debug it?
+
+Answer:
+1. Identify the failed stage.
+2. Inspect logs.
+3. Check dependency versions.
+4. Verify environment variables and secrets.
+5. Reproduce the failure locally.
+6. Fix the issue and rerun the pipeline.
+
+
+
+
+Q27. Your application works locally but fails in production. What will you check?
+- Node.js version.
+- Environment variables.
+- Dependency versions.
+- Build configuration.
+- Network and API connectivity.
+- File permissions.
+- Docker image configuration.
+- Production logs.
+
+
+
+
+Q29. How do you handle database migrations in CI/CD?
+- Run version-controlled migration scripts.
+- Take appropriate backups.
+- Prefer backward-compatible schema changes.
+- Deploy application code in compatible stages.
+- Validate migration success.
+- Have a recovery plan.
+
+
+
+
+Q31. How would you reduce pipeline execution time?
+- Dependency caching.
+- Parallel test execution.
+- Incremental builds.
+- Avoid unnecessary jobs.
+- Docker layer caching.
+- Run only relevant tests where safe.
+- Optimize build scripts.
+
+
+
+
+multitenant archecture:
+Multi-tenancy (Multi-tenant Architecture) ek software architecture hai jismein ek hi application ya system ko multiple customers (tenants) use karte hain, lekin har customer ka data logically isolated rehta hai.
+
+Simple language mein: Ek application, multiple companies, aur har company ka apna private data.
+tenantId: "company_A"
+
+
+
+
+higher order function kya hota hai javascript:
+JavaScript mein Higher Order Function (HOF) ek aisa function hota hai jo:
+1. Kisi doosre function ko argument ke roop mein accept karta hai.
+2. Ya kisi doosre function ko return karta hai.
+3. Ya dono kaam karta hai.
+
+
+
+
+
+
+OPTIONS is an HTTP request method, just like GET, POST, PUT, PATCH, and DELETE.
+
+Its main purpose is to ask the server which HTTP methods and communication options are supported for a particular URL.
+
+
+
+
+
+
+
+CRP Critical Rendering Path (CRP) ek process hai jismein browser HTML, CSS aur JavaScript ko parse karke page ko render karta hai. Ye process critical resources ko identify karta hai aur unko prioritize karta hai taaki user ko jaldi se jaldi visible content mil sake.
+
+1. Critical Rendering Path – Step by step
+1. HTML → DOM
+Browser HTML parse karke DOM tree banata hai.
+
+2. CSS → CSSOM
+CSS parse karke CSSOM tree banata hai.
+
+3. DOM + CSSOM → Render Tree
+Visible elements aur unki styles combine hoti hain.
+
+4. Layout (Reflow)
+Elements ki position aur dimensions calculate hoti hain.
+
+5. Paint
+Pixels, colors, borders, shadows etc. draw hote hain.
+
+6. Compositing
+Layers combine hokar final screen output dete hain.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CSP Content Security Policy (CSP) for your Next.js application:
+CSP ek security standard hai jo web applications ko cross-site scripting (XSS), clickjacking aur data injection attacks se bachata hai. Ye browser ko specify karta hai ki kaunse resources load karne chahiye aur kaunse nahi.
+Next.js mein CSP implement karne ke liye aap custom headers set kar sakte hain. Ye aapke application ke security ko enhance karega.
+
+Example:
+
+// next.config.js
+module.exports = {
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: "default-src 'self'; script-src 'self' https://trusted.cdn.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none';",
+          },
+        ],
+      },
+    ];
+  },
+};
+
+Is example mein:
+- default-src 'self': Sirf apne domain se resources load honge.
+- script-src: Trusted CDN se scripts allow kiye gaye hain.
+- style-src: Inline styles allow kiye gaye hain.
+- img-src: Images sirf apne domain aur data URIs se load honge.
+- font-src: Fonts sirf apne domain se load honge.
+- connect-src: API calls sirf apne domain se allow hain.
+- frame-src 'none': Iframes block kiye gaye hain.
+
+Ye CSP policy aapke Next.js application ko common web attacks se protect karegi. Aapko apne application ke specific requirements ke hisaab se CSP directives customize karni chahiye.
+
+
+
+
+
+
+
+
+
+
+
+4. Ye 10 concepts zaroor seekhiye
+
+Concept	                  Kya seekhna hai
+CLAUDE.md	                Project-level instructions
+Plan Mode	                Changes se pehle implementation plan
+Context	                  Project files aur context management
+Permissions	              Tool access control
+Skills	                  Reusable workflows
+MCP	                      External tools and data integration
+Hooks	                    Automated actions
+Subagents	                Specialized AI agents
+Git integration	          Diff, commit, review
+Testing	                  Automated test execution
+
+
+
+
+AI claud ai
+Generative AI
+Agents LLM
+Mcp
+Agent 
+Skill
+Loveable
+Lang chain
+Lang graph
+RAG
+Coding agents such as Claude Code, Codex, Cursor, and GitHub Copilot read this file when they start a session.
+
+
+
+
+
+Isliye learning priority ye rakhiye:
+1. LLM fundamentals
+2. Claude API and tool calling
+3. MCP
+4. AI Agents and Skills
+5. RAG
+6. LangChain
+7. LangGraph
+8. Production deployment, evaluation and security
+Claude Code documentation padhne se ye sab cover nahi hoga. Usmein Claude Code ke workflows, MCP integration aur Skills jaise Claude-specific features milenge. LangChain, LangGraph aur RAG ke liye alag documentation aur projects karne honge.
+
+
+
+
+
+
+2. LLM mein exactly kya-kya padhna hai?
+
+Ye aapka syllabus hai. Is order mein padhiye:
+No.         Topic	                        Kya samajhna hai
+1	          LLM fundamentals	            LLM kya hai, kaise work karta hai
+2	          Tokens	                      Tokenization, context window
+3	          Neural Networks	              Weights, biases, training
+4	Transformers	Encoder, decoder, architecture
+5	Attention	Self-attention, multi-head attention
+6	Embeddings	Text ko vectors mein convert karna
+7	Pre-training	Model ko train kaise karte hain
+8	Fine-tuning	Existing model ko customize karna
+9	Inference	Model se response generate karna
+10	Sampling	Temperature, top-p, top-k
+11	Prompt Engineering	Effective prompts likhna
+12	Hallucination	Incorrect information generate hona
+13	Context Window	Model ki context limitations
+14	Tool Calling	LLM se external functions execute karwana
+15	Multimodal LLM	Text, image, audio understanding
+
+
+
+
+
+
+Aapka target hona chahiye:
+- LLM architecture samajhna.
+- API se LLM integrate karna.
+- Structured outputs generate karna.
+- Tool calling implement karna.
+- RAG applications develop karna.
+- Agents aur LangGraph workflows banana.
+
+
+
+
+
